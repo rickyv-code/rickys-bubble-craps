@@ -2,7 +2,7 @@
 
 A single-player, browser-based crapless bubble craps simulator.
 
-Playable game: [Play Ricky's Bubble Craps](https://YOUR-GITHUB-USERNAME.github.io/rickys-bubble-craps/)
+Playable game: [Play Ricky's Bubble Craps](https://rickyv-code.github.io/rickys-bubble-craps/)
 
 ## Features
 
