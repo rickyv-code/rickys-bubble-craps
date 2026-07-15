@@ -1,0 +1,1920 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ricky's Bubble Craps</title>
+    <style>
+      :root {
+        --felt: #075321;
+        --felt-2: #0c7a32;
+        --felt-3: #042b17;
+        --rail: #171719;
+        --rail-2: #2a2b2f;
+        --navy: #061330;
+        --navy-2: #0b2058;
+        --gold: #f4c44f;
+        --gold-2: #ffe9a6;
+        --ruby: #b0081e;
+        --ruby-2: #e21a22;
+        --green-chip: #19a86b;
+        --red: #d71920;
+        --blue: #2472e6;
+        --cream: #fff6cf;
+        --muted: #b6b9bd;
+        --line: rgba(255, 232, 166, 0.3);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-width: 320px;
+        height: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+        background: #043d18;
+        color: #ffffff;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      button:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      .app {
+        height: 100vh;
+        display: grid;
+        padding: 0;
+        background: #043d18;
+      }
+
+      .machine {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        display: grid;
+        grid-template-rows: 104px minmax(0, 1fr) 120px;
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        background: #0b0d0d;
+        box-shadow: none;
+      }
+
+      .top-bar {
+        position: relative;
+        z-index: 5;
+        display: grid;
+        grid-template-columns: 136px 100px 150px repeat(4, minmax(112px, 1fr));
+        gap: 8px;
+        align-items: start;
+        padding: 8px 10px 8px 14px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent),
+          linear-gradient(90deg, #030817, var(--navy) 44%, #08090a);
+        border-bottom: 3px solid #b88616;
+      }
+
+      .logo-lockup {
+        align-self: start;
+        display: grid;
+        place-items: center;
+        width: 123px;
+        height: 123px;
+        position: relative;
+        z-index: 6;
+      }
+
+      .game-logo {
+        width: 123px;
+        height: 123px;
+        object-fit: contain;
+        filter: drop-shadow(0 0 14px rgba(244, 196, 79, 0.58));
+      }
+
+      .top-button,
+      .toolbar-card {
+        align-self: start;
+        min-height: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 0.76rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .top-button {
+        cursor: pointer;
+        background: linear-gradient(180deg, #eeeeee, #aeb3ba);
+        color: #111;
+        box-shadow: inset 0 1px rgba(255, 255, 255, 0.9);
+      }
+
+      .top-button.add {
+        border-color: #9f8700;
+        background: linear-gradient(180deg, #fff171, #e2bb13);
+      }
+
+      .top-button.help {
+        background: linear-gradient(180deg, #ffe776, #e0b51e);
+      }
+
+      .top-button.icon {
+        font-size: 1.1rem;
+      }
+
+      .toolbar-card {
+        display: grid;
+        align-content: center;
+        padding: 4px 10px;
+        background: linear-gradient(180deg, rgba(11, 32, 88, 0.9), rgba(3, 8, 23, 0.92));
+        border-color: rgba(244, 196, 79, 0.32);
+      }
+
+      .toolbar-card span {
+        color: var(--muted);
+        font-size: 0.62rem;
+      }
+
+      .toolbar-card strong {
+        font-size: 0.92rem;
+        color: var(--cream);
+      }
+
+      .max-bet-card strong,
+      .win-card strong {
+        color: var(--gold);
+      }
+
+      .felt-screen {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(260px, 304px) minmax(520px, 1fr) minmax(260px, 304px) 64px;
+        gap: 10px;
+        min-height: 0;
+        padding: 6px 12px 12px;
+        background:
+          radial-gradient(circle at 50% 2%, rgba(111, 223, 255, 0.22), transparent 18rem),
+          radial-gradient(circle at 48% 42%, rgba(244, 196, 79, 0.12), transparent 38rem),
+          linear-gradient(180deg, #0a7e30 0%, var(--felt) 56%, #053d18 100%);
+      }
+
+      .felt-screen::before {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 42px 42px,
+          linear-gradient(0deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px) 0 0 / 42px 42px;
+        content: "";
+        pointer-events: none;
+      }
+
+      .brand {
+        position: absolute;
+        top: 10px;
+        left: 16px;
+        display: none;
+        color: var(--gold);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.8rem;
+        font-weight: 950;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+
+      .top-meters {
+        position: absolute;
+        top: 10px;
+        right: 62px;
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        gap: 22px;
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 0.72rem;
+        font-weight: 900;
+        text-align: right;
+        text-transform: uppercase;
+      }
+
+      .top-meters span {
+        display: block;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.58rem;
+      }
+
+      .close-button {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid #897300;
+        border-radius: 6px;
+        background: linear-gradient(180deg, #fff05c, #d6ab11);
+        color: #101010;
+        font-size: 1.65rem;
+        font-weight: 900;
+      }
+
+      .bubble-mini {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2;
+        width: 202px;
+        height: 202px;
+        display: grid;
+        place-items: center;
+        border: 3px solid rgba(255, 255, 255, 0.34);
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.72), transparent 1.7rem),
+          radial-gradient(circle, rgba(210, 250, 255, 0.24), rgba(0, 26, 18, 0.92));
+        box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42), 0 0 32px rgba(95, 225, 255, 0.38), inset 0 0 38px rgba(255, 255, 255, 0.2);
+      }
+
+      .dice-stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        width: 100%;
+        height: 100%;
+      }
+
+      .die {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        width: 67px;
+        height: 67px;
+        padding: 10px;
+        border-radius: 12px;
+        background: #fff8e9;
+        box-shadow: inset -3px -3px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.36);
+      }
+
+      .die-a.rolling {
+        animation: bounceA 620ms cubic-bezier(0.2, 0.75, 0.28, 1) infinite;
+      }
+
+      .die-b.rolling {
+        animation: bounceB 700ms cubic-bezier(0.2, 0.75, 0.28, 1) infinite;
+      }
+
+      @keyframes bounceA {
+        0% { transform: translate(-3px, 20px) rotate(0deg); }
+        25% { transform: translate(20px, -17px) rotate(105deg); }
+        50% { transform: translate(4px, 18px) rotate(190deg); }
+        75% { transform: translate(-21px, -11px) rotate(284deg); }
+        100% { transform: translate(-3px, 20px) rotate(360deg); }
+      }
+
+      @keyframes bounceB {
+        0% { transform: translate(10px, -7px) rotate(0deg); }
+        25% { transform: translate(-17px, 17px) rotate(-100deg); }
+        50% { transform: translate(18px, -11px) rotate(-196deg); }
+        75% { transform: translate(-6px, 20px) rotate(-288deg); }
+        100% { transform: translate(10px, -7px) rotate(-360deg); }
+      }
+
+      .pip {
+        display: grid;
+        place-items: center;
+      }
+
+      .pip::after {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: transparent;
+        content: "";
+      }
+
+      .pip.on::after {
+        background: #111;
+      }
+
+      .side-bets,
+      .hop-bets,
+      .main-bets,
+      .win-rail {
+        position: relative;
+        z-index: 1;
+      }
+
+      .side-bets,
+      .hop-bets {
+        align-self: end;
+        display: grid;
+        gap: 6px;
+        max-height: 100%;
+        min-height: 0;
+      }
+
+      .bet-panel {
+        display: grid;
+        gap: 5px;
+        min-height: 0;
+        padding: 7px;
+        border: 2px solid rgba(244, 196, 79, 0.32);
+        border-radius: 8px;
+        background:
+          linear-gradient(180deg, rgba(6, 19, 48, 0.88), rgba(0, 23, 10, 0.72)),
+          rgba(0, 36, 14, 0.62);
+        box-shadow: inset 0 0 18px rgba(5, 9, 24, 0.42);
+      }
+
+      .panel-title {
+        margin: 0;
+        color: var(--gold);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.95rem;
+        font-weight: 950;
+        letter-spacing: 0;
+        line-height: 1;
+        text-align: center;
+        text-shadow: 0 2px 0 #061330;
+        text-transform: uppercase;
+      }
+
+      .hardways-panel {
+        align-self: start;
+      }
+
+      .horn-panel {
+        align-self: stretch;
+      }
+
+      .hop-panel {
+        align-self: stretch;
+      }
+
+      .bet-zone,
+      .number-tile,
+      .pill-button,
+      .rail-button {
+        border: 1px solid var(--line);
+        color: #ffffff;
+        cursor: pointer;
+        text-transform: uppercase;
+      }
+
+      .hardways-grid,
+      .horn-grid,
+      .hops-grid {
+        display: grid;
+        gap: 5px;
+        min-height: 0;
+      }
+
+      .hardways-grid,
+      .horn-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hops-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        overflow: hidden;
+      }
+
+      .hardways-grid .bet-zone {
+        min-height: 62px;
+      }
+
+      .horn-grid .bet-zone {
+        min-height: 43px;
+      }
+
+      .hops-grid .bet-zone {
+        min-height: 47px;
+        padding: 4px;
+      }
+
+      .horn-grid .wide-zone {
+        grid-column: 1 / -1;
+      }
+
+      .dice-art {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 25px;
+      }
+
+      .prop-die {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        width: 25px;
+        height: 25px;
+        padding: 4px;
+        border-radius: 4px;
+        background: #b91f29;
+        box-shadow: inset -2px -2px rgba(0, 0, 0, 0.16);
+      }
+
+      .prop-die .pip::after {
+        width: 4px;
+        height: 4px;
+      }
+
+      .prop-die .pip.on::after {
+        background: #ffffff;
+      }
+
+      .bonus-column {
+        display: grid;
+        gap: 6px;
+      }
+
+      .main-bets {
+        align-self: end;
+        display: grid;
+        gap: 7px;
+      }
+
+      .point-label {
+        text-align: center;
+        color: rgba(255, 255, 255, 0.38);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.9rem;
+        font-weight: 950;
+        letter-spacing: 8px;
+        text-transform: uppercase;
+      }
+
+      .number-grid {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(58px, 1fr));
+        gap: 4px;
+      }
+
+      .number-tile {
+        position: relative;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        min-height: 120px;
+        padding: 6px 4px;
+        border-radius: 4px;
+        background:
+          linear-gradient(180deg, rgba(255, 232, 166, 0.15), rgba(255, 255, 255, 0.02)),
+          rgba(0, 55, 22, 0.82);
+        box-shadow: inset 0 0 0 1px rgba(244, 196, 79, 0.2);
+      }
+
+      .number-tile .buy {
+        align-self: stretch;
+        width: 100%;
+        margin: -6px -4px 5px;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--line);
+        color: rgba(255, 255, 255, 0.74);
+        font-size: 0.56rem;
+        font-weight: 950;
+      }
+
+      .number {
+        color: #ffffff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.6rem, 3vw, 3rem);
+        font-weight: 950;
+        line-height: 0.95;
+        text-shadow: 0 2px 2px rgba(0, 0, 0, 0.65);
+      }
+
+      .place-text {
+        margin-top: auto;
+        color: rgba(255, 255, 255, 0.84);
+        font-size: 0.58rem;
+        font-weight: 900;
+        line-height: 1.1;
+      }
+
+      .puck {
+        position: absolute;
+        top: -20px;
+        right: 3px;
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 3px solid #101010;
+        border-radius: 50%;
+        background: #fff9ee;
+        color: #111;
+        font-size: 0.6rem;
+        font-weight: 950;
+        z-index: 3;
+      }
+
+      .middle-layout {
+        display: grid;
+        grid-template-columns: 74px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .circle-buttons {
+        display: grid;
+        gap: 8px;
+        align-content: center;
+      }
+
+      .circle-buttons .bet-zone {
+        min-height: 58px;
+        border-radius: 50%;
+      }
+
+      .center-lines {
+        display: grid;
+        gap: 8px;
+      }
+
+      .primary-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .bonus-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .bet-zone {
+        position: relative;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 3px;
+        min-height: 54px;
+        padding: 7px 8px;
+        border-radius: 5px;
+        background:
+          linear-gradient(180deg, rgba(255, 232, 166, 0.12), rgba(255, 255, 255, 0.02)),
+          rgba(5, 42, 24, 0.84);
+        text-align: center;
+      }
+
+      .bet-zone:hover:not(:disabled),
+      .number-tile:hover,
+      .pill-button:hover:not(:disabled),
+      .rail-button:hover:not(:disabled) {
+        border-color: var(--gold);
+        box-shadow: 0 0 12px rgba(255, 216, 61, 0.22);
+      }
+
+      .bet-zone:disabled,
+      .pill-button:disabled,
+      .rail-button:disabled,
+      .chip-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      .zone-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(0.78rem, 1.05vw, 1.18rem);
+        font-weight: 950;
+        line-height: 1;
+        text-shadow: 0 2px 0 rgba(6, 19, 48, 0.8);
+      }
+
+      .zone-detail {
+        color: rgba(255, 246, 207, 0.78);
+        font-size: 0.52rem;
+        font-weight: 850;
+        line-height: 1.15;
+      }
+
+      .hops-grid .zone-title,
+      .horn-grid .zone-title {
+        font-size: 0.68rem;
+      }
+
+      .hops-grid .zone-detail,
+      .horn-grid .zone-detail {
+        font-size: 0.46rem;
+      }
+
+      .hops-grid .chip,
+      .horn-grid .chip {
+        min-width: 26px;
+        height: 26px;
+        border-width: 3px;
+        font-size: 0.48rem;
+      }
+
+      .come-zone .zone-title {
+        color: var(--ruby-2);
+        font-size: clamp(1.5rem, 3vw, 2.2rem);
+        text-shadow: 0 2px 2px rgba(0, 0, 0, 0.6);
+      }
+
+      .pass-zone .zone-title {
+        color: var(--gold-2);
+        font-size: clamp(1.45rem, 3vw, 2.1rem);
+      }
+
+      .field-zone .zone-title {
+        font-size: clamp(1.15rem, 2vw, 1.7rem);
+      }
+
+      .tracker-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .tracker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-height: 38px;
+        padding: 6px;
+        border: 1px solid rgba(180, 255, 190, 0.18);
+        border-radius: 6px;
+        background: rgba(0, 34, 14, 0.58);
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.62rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .tracker-dots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        justify-content: flex-end;
+      }
+
+      .dot {
+        display: grid;
+        place-items: center;
+        width: 21px;
+        height: 21px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 50%;
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      .dot.hit {
+        border-color: #2c2100;
+        background: var(--gold);
+        color: #171100;
+      }
+
+      .outcome {
+        min-height: 40px;
+        padding: 8px 12px;
+        border: 1px solid rgba(180, 255, 190, 0.14);
+        border-radius: 6px;
+        background: rgba(0, 35, 14, 0.62);
+        color: var(--cream);
+        font-size: 0.8rem;
+        line-height: 1.25;
+      }
+
+      .win-rail {
+        align-self: stretch;
+        display: grid;
+        gap: 4px;
+        align-content: start;
+        padding-top: 54px;
+        padding-bottom: 2px;
+      }
+
+      .win-title {
+        text-align: center;
+        font-weight: 950;
+        text-transform: uppercase;
+      }
+
+      .history-list {
+        display: grid;
+        gap: 3px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .history-list li {
+        display: grid;
+        place-items: center;
+        min-height: 18px;
+        color: rgba(255, 255, 255, 0.76);
+        font-size: 0.68rem;
+        font-weight: 900;
+      }
+
+      .history-list small {
+        display: none;
+      }
+
+      .bottom-rail {
+        display: grid;
+        grid-template-columns: 104px 1fr 124px;
+        gap: 14px;
+        align-items: center;
+        padding: 8px 16px;
+        background:
+          linear-gradient(180deg, #2b2d31, #141517),
+          #191a1c;
+        border-top: 2px solid #080808;
+      }
+
+      .drag-removing .bottom-rail {
+        box-shadow: inset 0 0 0 3px rgba(255, 216, 61, 0.85);
+      }
+
+      .denom-display {
+        display: grid;
+        gap: 2px;
+        color: #ffffff;
+        font-weight: 950;
+        text-transform: uppercase;
+      }
+
+      .denom-display span {
+        color: var(--muted);
+        font-size: 0.58rem;
+      }
+
+      .denom-display strong {
+        font-size: 1.45rem;
+      }
+
+      .chip-area {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .rail-button {
+        min-height: 42px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #e9ecef, #aeb5bd);
+        color: #182018;
+        font-size: 0.72rem;
+        font-weight: 950;
+      }
+
+      .chip-grid {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .chip-button,
+      .chip {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #ffffff;
+        font-weight: 950;
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+      }
+
+      .chip-button {
+        width: 45px;
+        height: 45px;
+        border: 5px dashed rgba(255, 255, 255, 0.9);
+        background: var(--blue);
+        cursor: pointer;
+        font-size: 0.72rem;
+      }
+
+      .chip-button:nth-child(1) { background: #ffffff; color: #081326; text-shadow: none; }
+      .chip-button:nth-child(2) { background: #6f4ad8; }
+      .chip-button:nth-child(3) { background: #f08a24; }
+      .chip-button:nth-child(4) { background: var(--green-chip); }
+      .chip-button:nth-child(5) { background: #101010; }
+      .chip-button:nth-child(6) { background: var(--red); }
+      .chip-button:nth-child(7) { background: #2f79d8; }
+      .chip-button:nth-child(8) { background: #f1e267; color: #201900; text-shadow: none; }
+      .chip-button:nth-child(9) { background: #7f1724; }
+
+      .chip-button.selected {
+        box-shadow:
+          0 0 0 5px rgba(255, 216, 61, 0.85),
+          0 0 22px rgba(255, 216, 61, 0.72);
+        transform: translateY(-4px);
+      }
+
+      .chip {
+        min-width: 40px;
+        height: 40px;
+        padding: 0 7px;
+        border: 4px dashed rgba(255, 255, 255, 0.9);
+        background: var(--red);
+        font-size: 0.68rem;
+        box-shadow: 0 7px 13px rgba(0, 0, 0, 0.34);
+      }
+
+      .chip[draggable="true"] {
+        cursor: grab;
+      }
+
+      .chip[draggable="true"]:active {
+        cursor: grabbing;
+      }
+
+      .chip.small {
+        min-width: 28px;
+        height: 28px;
+        border-width: 3px;
+        font-size: 0.52rem;
+      }
+
+      .roll-button {
+        justify-self: end;
+        display: grid;
+        place-items: center;
+        width: 104px;
+        height: 104px;
+        border: 5px solid #c91823;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 38% 23%, rgba(255, 255, 255, 0.72), transparent 1.45rem),
+          radial-gradient(circle, #65ec8e 0 38%, #1cb356 42% 70%, #087437 74%);
+        color: #ffffff;
+        cursor: pointer;
+        font-size: 1.12rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        text-shadow: 0 2px 2px rgba(0, 0, 0, 0.42);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.42), 0 0 0 2px rgba(255, 232, 166, 0.26);
+      }
+
+      .roll-button:active:not(:disabled) {
+        transform: translateY(3px);
+      }
+
+      .roll-button:disabled {
+        cursor: not-allowed;
+        filter: grayscale(0.4);
+        opacity: 0.6;
+      }
+
+      .controls-hidden {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(110px, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+
+      .pill-button {
+        min-height: 36px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #d7dde2, #909aa3);
+        color: #122018;
+        font-size: 0.68rem;
+        font-weight: 950;
+      }
+
+      .pill-button.hot {
+        background: linear-gradient(180deg, #66e69d, #159250);
+        color: #06150c;
+      }
+
+      .pill-button.warn {
+        background: linear-gradient(180deg, #ff7b7d, #b82a31);
+        color: #ffffff;
+      }
+
+      .win-overlay {
+        position: absolute;
+        left: 50%;
+        top: 42%;
+        z-index: 12;
+        display: grid;
+        place-items: center;
+        min-width: min(460px, calc(100vw - 48px));
+        padding: 24px 34px;
+        border: 2px solid rgba(255, 255, 255, 0.72);
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.86);
+        color: #ffffff;
+        opacity: 0;
+        pointer-events: none;
+        text-align: center;
+        text-transform: uppercase;
+        transform: translate(-50%, -50%) scale(0.88);
+        transition: opacity 180ms ease, transform 180ms ease;
+      }
+
+      .win-overlay.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      .overlay-title {
+        color: var(--gold);
+        font-size: clamp(2.4rem, 6vw, 5.5rem);
+        font-weight: 950;
+        line-height: 0.95;
+        text-shadow: 0 0 18px rgba(255, 216, 61, 0.55);
+      }
+
+      .overlay-amount {
+        margin-top: 8px;
+        font-size: clamp(1.4rem, 3vw, 2.5rem);
+        font-weight: 950;
+      }
+
+      .overlay-detail {
+        margin-top: 8px;
+        color: rgba(255, 255, 255, 0.76);
+        font-size: 0.86rem;
+        font-weight: 900;
+      }
+
+      .win-overlay.seven-out {
+        border-color: rgba(255, 112, 112, 0.86);
+      }
+
+      .win-overlay.seven-out .overlay-title {
+        color: #ff5555;
+        text-shadow: 0 0 18px rgba(255, 51, 51, 0.55);
+      }
+
+      @media (max-width: 1120px) {
+        body {
+          overflow: auto;
+        }
+
+        .machine {
+          height: auto;
+          grid-template-rows: auto minmax(0, 1fr) auto;
+        }
+
+        .top-bar {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .felt-screen {
+          grid-template-columns: 1fr;
+          padding-top: 240px;
+        }
+
+        .side-bets,
+        .main-bets,
+        .win-rail {
+          align-self: stretch;
+        }
+
+        .win-rail {
+          display: none;
+        }
+
+        .bubble-mini {
+          top: 22px;
+          left: 50%;
+          right: auto;
+        }
+
+        .bottom-rail {
+          grid-template-columns: 1fr;
+          justify-items: center;
+        }
+
+        .roll-button {
+          justify-self: center;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app {
+          padding: 0;
+        }
+
+        .machine {
+          border-radius: 0;
+        }
+
+        .top-bar {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .number-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .middle-layout,
+        .bonus-row,
+        .tracker-row,
+        .controls-hidden {
+          grid-template-columns: 1fr;
+        }
+
+        .chip-area,
+        .chip-grid {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <section class="machine" aria-label="Bubble crapless craps simulator">
+        <header class="top-bar">
+          <div class="logo-lockup">
+            <img class="game-logo" src="assets/rickys-bubble-craps-logo.png" alt="Ricky's Bubble Craps" />
+          </div>
+          <button class="top-button" type="button">Cashout</button>
+          <div class="toolbar-card"><span>Credit</span><strong id="bankroll">$1,000</strong></div>
+          <div class="toolbar-card"><span>Last Roll</span><strong id="last-roll">--</strong></div>
+          <div class="toolbar-card"><span>Total Bet</span><strong id="table-total">$0</strong></div>
+          <div class="toolbar-card max-bet-card"><span>Max Total Bet</span><strong id="max-total-bet">$10,000</strong></div>
+          <div class="toolbar-card win-card"><span>Win</span><strong id="last-win">$0</strong></div>
+        </header>
+
+        <section class="felt-screen">
+          <div class="brand">Bubble<br />Crapless<br />Craps</div>
+          <div class="bubble-mini" aria-label="Bubble dice dome">
+            <div class="dice-stage">
+              <span class="die die-a" id="die-a"></span>
+              <span class="die die-b" id="die-b"></span>
+            </div>
+          </div>
+
+          <aside class="side-bets">
+            <section class="bet-panel hardways-panel" aria-label="Hardways">
+              <h2 class="panel-title">Hardways</h2>
+              <div class="hardways-grid" id="hardways-grid"></div>
+            </section>
+            <section class="bet-panel horn-panel" aria-label="Horn bets">
+              <h2 class="panel-title">Horn Bets</h2>
+              <div class="horn-grid" id="horn-grid"></div>
+            </section>
+          </aside>
+
+          <section class="main-bets">
+            <div class="point-label">Crapless Point</div>
+            <div class="number-grid" id="number-grid"></div>
+            <div class="bonus-column">
+              <div class="bonus-row" id="bonus-row"></div>
+              <div class="tracker-row">
+                <div class="tracker"><span>Small</span><div class="tracker-dots" id="small-tracker"></div></div>
+                <div class="tracker"><span>Tall</span><div class="tracker-dots" id="tall-tracker"></div></div>
+              </div>
+            </div>
+            <div class="middle-layout">
+              <div class="circle-buttons">
+                <button class="bet-zone" data-bet="come" id="come-circle" type="button"><span class="zone-title">C</span><span class="zone-detail">Come</span></button>
+                <button class="bet-zone" data-bet="field" type="button"><span class="zone-title">E</span><span class="zone-detail">Field</span></button>
+              </div>
+              <div class="center-lines">
+                <div class="primary-row" id="primary-row"></div>
+                <div class="field-row" id="field-row"></div>
+                <div class="outcome" id="outcome">Select a chip, place a bet, then press ROLL.</div>
+              </div>
+            </div>
+            <div class="controls-hidden">
+              <button class="pill-button hot" id="bets-on" type="button">Bets On</button>
+              <button class="pill-button warn" id="take-down" type="button">Take Down Bets</button>
+              <button class="pill-button" id="pass-odds" type="button">Pass Odds</button>
+              <button class="pill-button" id="reset-game" type="button">Reset $1000</button>
+            </div>
+          </section>
+
+          <aside class="hop-bets">
+            <section class="bet-panel hop-panel" aria-label="Hop bets">
+              <h2 class="panel-title">Hop Bets</h2>
+              <div class="hops-grid" id="hops-grid"></div>
+            </section>
+          </aside>
+
+          <aside class="win-rail" aria-label="Last 20 rolls">
+            <div class="win-title">Last<br /><small>Rolled</small></div>
+            <ol class="history-list" id="history-list"></ol>
+            <div class="win-title"><small id="roll-count">0</small></div>
+          </aside>
+        </section>
+
+        <footer class="bottom-rail">
+          <div class="denom-display"><span>Denom</span><strong id="selected-chip">$5</strong></div>
+          <div class="chip-area">
+            <button class="rail-button" id="repeat-last" type="button">Repeat<br />Last Bet</button>
+            <div class="chip-grid" id="chip-grid"></div>
+            <button class="rail-button" id="take-down-rail" type="button">Take Down<br />Bets</button>
+            <button class="rail-button" id="bets-on-rail" type="button">Bets<br />On</button>
+          </div>
+          <button class="roll-button" id="roll-button" type="button">Roll</button>
+        </footer>
+        <div class="win-overlay" id="win-overlay" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script>
+      const POINTS = [2, 3, 4, 5, 6, 8, 9, 10, 11, 12];
+      const SMALL = [2, 3, 4, 5, 6];
+      const TALL = [8, 9, 10, 11, 12];
+      const CHIPS = [1, 2, 3, 5, 10, 25, 50, 100, 500];
+      const HARDWAYS = [4, 6, 8, 10];
+      const ATS_BETS = ["allSmall", "allTall", "makeEmAll"];
+      const STARTING_BANKROLL = 1000;
+      const MAX_TOTAL_BET = 10000;
+
+      const placePay = { 2: 11 / 2, 3: 11 / 4, 4: 9 / 5, 5: 7 / 5, 6: 7 / 6, 8: 7 / 6, 9: 7 / 5, 10: 9 / 5, 11: 11 / 4, 12: 11 / 2 };
+      const oddsPay = { 2: 6, 3: 3, 4: 2, 5: 3 / 2, 6: 6 / 5, 8: 6 / 5, 9: 3 / 2, 10: 2, 11: 3, 12: 6 };
+      const placeKeys = Object.fromEntries(POINTS.map((number) => [number, `place${number}`]));
+      const hardKeys = { 4: "hard4", 6: "hard6", 8: "hard8", 10: "hard10" };
+      const propPayouts = { 2: 30, 3: 15, 7: 4, 11: 15, 12: 30 };
+      const propDice = { 2: [1, 1], 3: [1, 2], 7: [3, 4], 11: [5, 6], 12: [6, 6] };
+      const HOP_BETS = [
+        { key: "hop1_1", title: "Aces", dice: [1, 1], payout: 30 },
+        { key: "hop1_2", title: "1-2 Hop", dice: [1, 2], payout: 15 },
+        { key: "hop1_3", title: "1-3 Hop", dice: [1, 3], payout: 15 },
+        { key: "hop1_4", title: "1-4 Hop", dice: [1, 4], payout: 15 },
+        { key: "hop1_5", title: "1-5 Hop", dice: [1, 5], payout: 15 },
+        { key: "hop1_6", title: "1-6 Hop", dice: [1, 6], payout: 15 },
+        { key: "hop2_2", title: "Hard 4 Hop", dice: [2, 2], payout: 30 },
+        { key: "hop2_3", title: "2-3 Hop", dice: [2, 3], payout: 15 },
+        { key: "hop2_4", title: "2-4 Hop", dice: [2, 4], payout: 15 },
+        { key: "hop2_5", title: "2-5 Hop", dice: [2, 5], payout: 15 },
+        { key: "hop2_6", title: "2-6 Hop", dice: [2, 6], payout: 15 },
+        { key: "hop3_3", title: "Hard 6 Hop", dice: [3, 3], payout: 30 },
+        { key: "hop3_4", title: "3-4 Hop", dice: [3, 4], payout: 15 },
+        { key: "hop3_5", title: "3-5 Hop", dice: [3, 5], payout: 15 },
+        { key: "hop3_6", title: "3-6 Hop", dice: [3, 6], payout: 15 },
+        { key: "hop4_4", title: "Hard 8 Hop", dice: [4, 4], payout: 30 },
+        { key: "hop4_5", title: "4-5 Hop", dice: [4, 5], payout: 15 },
+        { key: "hop4_6", title: "4-6 Hop", dice: [4, 6], payout: 15 },
+        { key: "hop5_5", title: "Hard 10 Hop", dice: [5, 5], payout: 30 },
+        { key: "hop5_6", title: "Yo Hop", dice: [5, 6], payout: 15 },
+        { key: "hop6_6", title: "Boxcars", dice: [6, 6], payout: 30 },
+      ];
+      const HORN_BETS = [
+        { key: "anySeven", title: "Any Seven", detail: "4 to 1", kind: "single", totals: [7], payout: 4, dice: [3, 4], extraClass: "wide-zone" },
+        { key: "anyCraps", title: "Any Craps", detail: "7 to 1", kind: "single", totals: [2, 3, 12], payout: 7, dice: [1, 2], extraClass: "wide-zone" },
+        { key: "hornBet", title: "Horn Bet", detail: "2-3-11-12", kind: "split", weights: { 2: 1, 3: 1, 11: 1, 12: 1 }, dice: [6, 6], extraClass: "wide-zone" },
+        { key: "hornHigh2", title: "Horn High 2", detail: "5 units", kind: "split", weights: { 2: 2, 3: 1, 11: 1, 12: 1 }, dice: [1, 1] },
+        { key: "hornHigh3", title: "Horn High 3", detail: "5 units", kind: "split", weights: { 2: 1, 3: 2, 11: 1, 12: 1 }, dice: [1, 2] },
+        { key: "hornHigh11", title: "Horn High 11", detail: "5 units", kind: "split", weights: { 2: 1, 3: 1, 11: 2, 12: 1 }, dice: [5, 6] },
+        { key: "hornHigh12", title: "Horn High 12", detail: "5 units", kind: "split", weights: { 2: 1, 3: 1, 11: 1, 12: 2 }, dice: [6, 6] },
+        { key: "worldBet", title: "World Bet", detail: "Horn + 7", kind: "split", weights: { 2: 1, 3: 1, 7: 1, 11: 1, 12: 1 }, dice: [3, 4] },
+        { key: "ce", title: "C & E", detail: "Craps / Eleven", kind: "ce", dice: [5, 6] },
+        { key: "threeWayCraps", title: "3-Way Craps", detail: "2-3-12", kind: "split", weights: { 2: 1, 3: 1, 12: 1 }, dice: [1, 2] },
+      ];
+
+      const labels = {
+        pass: "Pass Line",
+        come: "Come",
+        field: "Field",
+        allSmall: "All Small",
+        allTall: "All Tall",
+        makeEmAll: "Make Em All",
+        hard4: "Hard 4",
+        hard6: "Hard 6",
+        hard8: "Hard 8",
+        hard10: "Hard 10",
+      };
+      POINTS.forEach((number) => { labels[`place${number}`] = `Place ${number}`; });
+      HOP_BETS.forEach((bet) => { labels[bet.key] = bet.title; });
+      HORN_BETS.forEach((bet) => { labels[bet.key] = bet.title; });
+
+      let selectedChip = 5;
+      let rolling = false;
+      let dice = [1, 1];
+      let lastPlacedBet = null;
+      let overlayTimer = null;
+      let draggedBetKey = null;
+      let pointerDrag = null;
+      let suppressNextClick = false;
+
+      function emptyNumberMap() {
+        return Object.fromEntries(POINTS.map((number) => [number, 0]));
+      }
+
+      function emptyBets() {
+        const bets = {
+          pass: 0,
+          come: 0,
+          field: 0,
+          allSmall: 0,
+          allTall: 0,
+          makeEmAll: 0,
+          hard4: 0,
+          hard6: 0,
+          hard8: 0,
+          hard10: 0,
+        };
+        POINTS.forEach((number) => { bets[`place${number}`] = 0; });
+        HOP_BETS.forEach((bet) => { bets[bet.key] = 0; });
+        HORN_BETS.forEach((bet) => { bets[bet.key] = 0; });
+        return bets;
+      }
+
+      function newGame() {
+        return {
+          bankroll: STARTING_BANKROLL,
+          phase: "comeOut",
+          point: null,
+          workingBets: true,
+          bets: emptyBets(),
+          comePoints: emptyNumberMap(),
+          passOdds: 0,
+          comeOdds: emptyNumberMap(),
+          bonusMarks: { small: [], tall: [] },
+          history: [],
+          lastWin: 0,
+          overlay: null,
+          lastOutcome: "Select a chip, place a bet, then press ROLL.",
+        };
+      }
+
+      let game = newGame();
+
+      const $ = (id) => document.getElementById(id);
+      const randomDie = () => Math.floor(Math.random() * 6) + 1;
+      const isPoint = (total) => POINTS.includes(total);
+      const roundMoney = (value) => Math.round(value * 100) / 100;
+      const money = (value) => roundMoney(value).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: Number.isInteger(roundMoney(value)) ? 0 : 2 });
+      const shortMoney = (value) => Number.isInteger(roundMoney(value)) ? `$${roundMoney(value)}` : `$${roundMoney(value).toFixed(2)}`;
+      const sum = (items) => items.reduce((total, value) => total + value, 0);
+      const sumMap = (map) => POINTS.reduce((total, number) => total + map[number], 0);
+      const allHit = (source, targets) => targets.every((target) => source.includes(target));
+      const atsTrackingStarted = () => game.bonusMarks.small.length > 0 || game.bonusMarks.tall.length > 0;
+      const atsBettingOpen = () => !atsTrackingStarted();
+
+      function queueOverlayClear() {
+        window.clearTimeout(overlayTimer);
+        if (!game.overlay) return;
+        overlayTimer = window.setTimeout(() => {
+          game.overlay = null;
+          render();
+        }, 2300);
+      }
+
+      function tableTotal() {
+        return sum(Object.values(game.bets)) + sumMap(game.comePoints) + game.passOdds + sumMap(game.comeOdds);
+      }
+
+      function canStake(amount) {
+        return game.bankroll >= amount && tableTotal() + amount <= MAX_TOTAL_BET;
+      }
+
+      function chip(amount, small = false, removeKey = "") {
+        const dragAttrs = removeKey ? ` draggable="true" data-remove-bet="${removeKey}" title="Drag off the table to remove"` : "";
+        return amount ? `<span class="chip${small ? " small" : ""}"${dragAttrs}>${shortMoney(amount)}</span>` : "";
+      }
+
+      function dieFace(value) {
+        const pips = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+        return `<span class="prop-die">${Array.from({ length: 9 }, (_, index) => `<span class="pip${pips[value].includes(index) ? " on" : ""}"></span>`).join("")}</span>`;
+      }
+
+      function diceArt(values) {
+        if (!values) return "";
+        return `<span class="dice-art">${values.map((value) => dieFace(value)).join("")}</span>`;
+      }
+
+      function renderDie(id, value) {
+        const pips = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+        $(id).className = `die ${id === "die-a" ? "die-a" : "die-b"}${rolling ? " rolling" : ""}`;
+        $(id).innerHTML = Array.from({ length: 9 }, (_, index) => `<span class="pip${pips[value].includes(index) ? " on" : ""}"></span>`).join("");
+      }
+
+      function betZone(key, title, detail, disabled = false, extraClass = "", visual = "") {
+        return `<button class="bet-zone ${extraClass}" data-bet="${key}" ${disabled ? "disabled" : ""} type="button">
+          ${visual}
+          <span class="zone-title">${title}</span>
+          <span class="zone-detail">${detail}</span>
+          ${chip(game.bets[key], false, key)}
+        </button>`;
+      }
+
+      function placePayoutLabel(number) {
+        if (number === 2 || number === 12) return "11 FOR 2";
+        if (number === 3 || number === 11) return "11 FOR 4";
+        if (number === 4 || number === 10) return "9 FOR 5";
+        if (number === 5 || number === 9) return "7 FOR 5";
+        return "7 FOR 6";
+      }
+
+      function render() {
+        const last = game.history[0];
+        $("bankroll").textContent = money(game.bankroll);
+        $("table-total").textContent = money(tableTotal());
+        $("max-total-bet").textContent = money(MAX_TOTAL_BET);
+        $("last-win").textContent = money(game.lastWin);
+        $("last-roll").textContent = last ? `${last.total}` : "--";
+        $("selected-chip").textContent = money(selectedChip);
+        $("outcome").textContent = game.lastOutcome;
+        $("roll-count").textContent = String(game.history.length);
+        $("bets-on").textContent = game.workingBets ? "Bets On" : "Bets Off";
+        $("bets-on").className = `pill-button ${game.workingBets ? "hot" : ""}`;
+        $("bets-on-rail").textContent = game.workingBets ? "Bets On" : "Bets Off";
+        $("roll-button").disabled = rolling;
+
+        renderDie("die-a", dice[0]);
+        renderDie("die-b", dice[1]);
+
+        if (game.overlay) {
+          $("win-overlay").className = `win-overlay show ${game.overlay.type}`;
+          $("win-overlay").innerHTML = `<div class="overlay-title">${game.overlay.title}</div><div class="overlay-amount">${game.overlay.amount}</div><div class="overlay-detail">${game.overlay.detail}</div>`;
+        } else {
+          $("win-overlay").className = "win-overlay";
+          $("win-overlay").innerHTML = "";
+        }
+
+        const atsOpen = atsBettingOpen();
+        $("bonus-row").innerHTML =
+          betZone("allSmall", "All Small", atsOpen ? "2-3-4-5-6" : "Closed until 7", !atsOpen && !game.bets.allSmall) +
+          betZone("makeEmAll", "Make Em All", atsOpen ? "Small + Tall" : "Closed until 7", !atsOpen && !game.bets.makeEmAll) +
+          betZone("allTall", "All Tall", atsOpen ? "8-9-10-11-12" : "Closed until 7", !atsOpen && !game.bets.allTall);
+
+        $("small-tracker").innerHTML = SMALL.map((number) => `<span class="dot${game.bonusMarks.small.includes(number) ? " hit" : ""}">${number}</span>`).join("");
+        $("tall-tracker").innerHTML = TALL.map((number) => `<span class="dot${game.bonusMarks.tall.includes(number) ? " hit" : ""}">${number}</span>`).join("");
+
+        $("number-grid").innerHTML = POINTS.map((number) => {
+          const key = placeKeys[number];
+          const numberText = number === 6 ? "Six" : number === 9 ? "Nine" : String(number);
+          return `<div class="number-tile" data-bet="${key}" role="button" tabindex="0">
+            ${game.point === number ? '<span class="puck">ON</span>' : ""}
+            <span class="buy">Buy</span>
+            <span class="number">${numberText}</span>
+            <span class="place-text">Place<br>${placePayoutLabel(number)}</span>
+            ${chip(game.bets[key], true, key)}
+          </div>`;
+        }).join("");
+
+        $("primary-row").innerHTML =
+          betZone("come", "Come", game.phase === "point" ? "7 wins, others travel" : "Available after point", game.phase !== "point", "come-zone") +
+          betZone("pass", "Pass Line", game.phase === "comeOut" ? "7 wins, any other point" : "Point must repeat", game.phase !== "comeOut", "pass-zone");
+
+        $("field-row").innerHTML =
+          betZone("field", "Field", "2 double / 12 triple", false, "field-zone");
+
+        $("chip-grid").innerHTML = CHIPS.map((value) => `<button class="chip-button${selectedChip === value ? " selected" : ""}" data-chip="${value}" ${!canStake(value) ? "disabled" : ""} type="button">${shortMoney(value)}</button>`).join("");
+        $("pass-odds").innerHTML = `Pass Odds ${chip(game.passOdds, true, "passOdds")}`;
+        $("pass-odds").disabled = !game.point || !game.bets.pass || !canStake(selectedChip);
+
+        $("hardways-grid").innerHTML = renderHardways();
+        $("hops-grid").innerHTML = renderHops();
+        $("horn-grid").innerHTML = renderHornBets();
+
+        const padded = [...game.history];
+        while (padded.length < 20) padded.push(null);
+        $("history-list").innerHTML = padded.slice(0, 20).map((entry) => (
+          entry ? `<li><span>${entry.total}</span><small>${entry.dice[0]}-${entry.dice[1]}</small></li>` : "<li><span>-</span></li>"
+        )).join("");
+      }
+
+      function renderHardways() {
+        const diceByHardway = { 4: [2, 2], 6: [3, 3], 8: [4, 4], 10: [5, 5] };
+        return HARDWAYS.map((number) => betZone(
+          hardKeys[number],
+          `Hard ${number}`,
+          number === 4 || number === 10 ? "Pays 7:1" : "Pays 9:1",
+          false,
+          "",
+          diceArt(diceByHardway[number])
+        )).join("");
+      }
+
+      function renderHops() {
+        return HOP_BETS.map((bet) => betZone(
+          bet.key,
+          bet.title,
+          `Pays ${bet.payout}:1`,
+          false,
+          bet.payout === 30 ? "hard-hop-zone" : "",
+          diceArt(bet.dice)
+        )).join("");
+      }
+
+      function renderHornBets() {
+        return HORN_BETS.map((bet) => betZone(
+          bet.key,
+          bet.title,
+          bet.detail,
+          false,
+          bet.extraClass || "",
+          diceArt(bet.dice)
+        )).join("");
+      }
+
+      function placeBet(key) {
+        if (rolling || !game.bets.hasOwnProperty(key)) return;
+        if (ATS_BETS.includes(key) && !atsBettingOpen()) {
+          game.lastOutcome = "ATS bets are closed after tracking starts. Wait for a 7 to begin a new ATS sequence.";
+          render();
+          return;
+        }
+        if (!canStake(selectedChip)) {
+          game.lastOutcome = tableTotal() >= MAX_TOTAL_BET ? "Max total bet is already on the table." : "Not enough credit for that chip.";
+          render();
+          return;
+        }
+        if (key === "pass" && game.phase !== "comeOut") return;
+        if (key === "come" && game.phase !== "point") return;
+        game.overlay = null;
+        game.bankroll -= selectedChip;
+        game.bets[key] += selectedChip;
+        lastPlacedBet = key;
+        game.lastOutcome = `${labels[key]} gets ${money(selectedChip)}.`;
+        render();
+      }
+
+      function addPassOdds() {
+        if (!game.point || !game.bets.pass || !canStake(1)) return;
+        const maxOdds = game.bets.pass * 3;
+        const allowed = Math.min(Math.max(0, maxOdds - game.passOdds), MAX_TOTAL_BET - tableTotal());
+        if (!allowed) {
+          game.lastOutcome = "Pass odds are already at the 3x limit.";
+          render();
+          return;
+        }
+        const stake = Math.min(selectedChip, allowed, game.bankroll);
+        game.bankroll -= stake;
+        game.passOdds += stake;
+        game.lastOutcome = `Pass odds get ${money(stake)} behind ${game.point}.`;
+        render();
+      }
+
+      function takeDownBets() {
+        const removable = [
+          "field", "allSmall", "allTall", "makeEmAll", "hard4", "hard6", "hard8", "hard10",
+          ...POINTS.map((number) => placeKeys[number]),
+          ...HOP_BETS.map((bet) => bet.key),
+          ...HORN_BETS.map((bet) => bet.key),
+        ];
+        let returned = 0;
+        removable.forEach((key) => {
+          returned += game.bets[key];
+          game.bets[key] = 0;
+        });
+        returned += game.passOdds;
+        game.passOdds = 0;
+        POINTS.forEach((number) => {
+          returned += game.comeOdds[number];
+          game.comeOdds[number] = 0;
+        });
+        game.bankroll += returned;
+        game.overlay = null;
+        game.lastOutcome = returned ? `${money(returned)} in removable bets returned.` : "No removable bets are on the board.";
+        render();
+      }
+
+      function removeBet(key) {
+        let returned = 0;
+        if (key === "passOdds") {
+          returned = game.passOdds;
+          game.passOdds = 0;
+        } else if (key === "pass" && game.phase !== "comeOut") {
+          game.lastOutcome = "Pass Line is a contract bet after the point is set.";
+          render();
+          return;
+        } else if (key === "come" && game.bets.come) {
+          returned = game.bets.come;
+          game.bets.come = 0;
+        } else if (game.bets.hasOwnProperty(key)) {
+          returned = game.bets[key];
+          game.bets[key] = 0;
+        }
+
+        if (!returned) {
+          game.lastOutcome = "That chip cannot be removed right now.";
+          render();
+          return;
+        }
+
+        game.bankroll += returned;
+        game.overlay = null;
+        game.lastOutcome = `${money(returned)} returned from ${labels[key] || "bet"}.`;
+        render();
+      }
+
+      function addBonusMark(total) {
+        if (SMALL.includes(total) && !game.bonusMarks.small.includes(total)) {
+          game.bonusMarks.small.push(total);
+          game.bonusMarks.small.sort((a, b) => a - b);
+        }
+        if (TALL.includes(total) && !game.bonusMarks.tall.includes(total)) {
+          game.bonusMarks.tall.push(total);
+          game.bonusMarks.tall.sort((a, b) => a - b);
+        }
+      }
+
+      function sameDicePair(rolled, target) {
+        const a = [...rolled].sort((x, y) => x - y);
+        const b = [...target].sort((x, y) => x - y);
+        return a[0] === b[0] && a[1] === b[1];
+      }
+
+      function resolveSplitBet(bet, total, messages, context) {
+        const stake = game.bets[bet.key];
+        if (!stake) return;
+        let returned = 0;
+        let hit = false;
+
+        if (bet.kind === "ce") {
+          const crapsStake = stake / 2;
+          const elevenStake = stake / 2;
+          if ([2, 3, 12].includes(total)) {
+            returned = crapsStake + crapsStake * 7;
+            hit = true;
+          } else if (total === 11) {
+            returned = elevenStake + elevenStake * 15;
+            hit = true;
+          }
+        } else {
+          const entries = Object.entries(bet.weights);
+          const units = entries.reduce((totalUnits, [, weight]) => totalUnits + weight, 0);
+          entries.forEach(([totalKey, weight]) => {
+            const componentTotal = Number(totalKey);
+            if (total !== componentTotal) return;
+            const componentStake = stake * weight / units;
+            returned += componentStake + componentStake * propPayouts[componentTotal];
+            hit = true;
+          });
+        }
+
+        game.bets[bet.key] = 0;
+        if (!hit) {
+          messages.push(`${bet.title} loses.`);
+          return;
+        }
+
+        const netWin = returned - stake;
+        game.bankroll += returned;
+        if (netWin > 0) context.netWin += netWin;
+        context.returned += returned;
+        messages.push(netWin > 0 ? `${bet.title} wins ${money(netWin)} net.` : `${bet.title} pushes.`);
+      }
+
+      function resolveOneRoll(total, hard, messages, context, finalDice) {
+        const winRemove = (key, label, payout) => {
+          const stake = game.bets[key];
+          if (!stake) return;
+          const profit = stake * payout;
+          game.bankroll += stake + profit;
+          game.bets[key] = 0;
+          context.netWin += profit;
+          context.returned += stake + profit;
+          messages.push(`${label} wins ${money(profit)}.`);
+        };
+        const loseRemove = (key, label) => {
+          if (!game.bets[key]) return;
+          game.bets[key] = 0;
+          messages.push(`${label} loses.`);
+        };
+
+        if (game.bets.field) {
+          if ([2, 3, 4, 9, 10, 11, 12].includes(total)) {
+            winRemove("field", "Field", total === 12 ? 3 : total === 2 ? 2 : 1);
+          } else {
+            loseRemove("field", "Field");
+          }
+        }
+
+        HOP_BETS.forEach((bet) => {
+          if (!game.bets[bet.key]) return;
+          if (sameDicePair(finalDice, bet.dice)) {
+            winRemove(bet.key, bet.title, bet.payout);
+          } else {
+            loseRemove(bet.key, bet.title);
+          }
+        });
+
+        HORN_BETS.forEach((bet) => {
+          if (!game.bets[bet.key]) return;
+          if (bet.kind === "single") {
+            if (bet.totals.includes(total)) {
+              winRemove(bet.key, bet.title, bet.payout);
+            } else {
+              loseRemove(bet.key, bet.title);
+            }
+            return;
+          }
+          resolveSplitBet(bet, total, messages, context);
+        });
+      }
+
+      function resolveRoll(finalDice) {
+        const total = finalDice[0] + finalDice[1];
+        const hard = finalDice[0] === finalDice[1];
+        const messages = [];
+        const context = { netWin: 0, returned: 0 };
+        let sevenOut = false;
+        const placeBetsWork = game.phase === "point" || game.workingBets;
+
+        const winBet = (key, label, payout, remove = true) => {
+          const stake = game.bets[key];
+          if (!stake) return;
+          const profit = stake * payout;
+          game.bankroll += remove ? stake + profit : profit;
+          if (remove) game.bets[key] = 0;
+          context.netWin += profit;
+          context.returned += remove ? stake + profit : profit;
+          messages.push(`${label} pays ${money(profit)}.`);
+        };
+        const loseBet = (key, label) => {
+          if (!game.bets[key]) return;
+          game.bets[key] = 0;
+          messages.push(`${label} loses.`);
+        };
+
+        resolveOneRoll(total, hard, messages, context, finalDice);
+
+        if (total === 7) {
+          ["allSmall", "allTall", "makeEmAll"].forEach((key) => loseBet(key, labels[key]));
+          game.bonusMarks = { small: [], tall: [] };
+        } else {
+          addBonusMark(total);
+          if (game.bets.allSmall && allHit(game.bonusMarks.small, SMALL)) winBet("allSmall", "All Small", 34);
+          if (game.bets.allTall && allHit(game.bonusMarks.tall, TALL)) winBet("allTall", "All Tall", 34);
+          if (game.bets.makeEmAll && allHit(game.bonusMarks.small, SMALL) && allHit(game.bonusMarks.tall, TALL)) winBet("makeEmAll", "Make Em All", 174);
+        }
+
+        POINTS.forEach((number) => {
+          if (total === number && game.comePoints[number]) {
+            const comeStake = game.comePoints[number];
+            game.bankroll += comeStake * 2;
+            context.netWin += comeStake;
+            context.returned += comeStake * 2;
+            messages.push(`Come ${number} wins ${money(comeStake)}.`);
+            game.comePoints[number] = 0;
+            if (game.comeOdds[number]) {
+              const oddsProfit = game.comeOdds[number] * oddsPay[number];
+              game.bankroll += game.comeOdds[number] + oddsProfit;
+              context.netWin += oddsProfit;
+              context.returned += game.comeOdds[number] + oddsProfit;
+              messages.push(`Come ${number} odds pay ${money(oddsProfit)}.`);
+              game.comeOdds[number] = 0;
+            }
+          } else if (total === 7 && game.comePoints[number]) {
+            messages.push(`Come ${number} loses.`);
+            game.comePoints[number] = 0;
+            if (game.comeOdds[number]) {
+              messages.push(`Come ${number} odds lose.`);
+              game.comeOdds[number] = 0;
+            }
+          }
+        });
+
+        if (game.bets.come) {
+          if (total === 7) {
+            winBet("come", "Come", 1);
+          } else if (isPoint(total)) {
+            game.comePoints[total] += game.bets.come;
+            messages.push(`Come travels to ${total}.`);
+            game.bets.come = 0;
+          }
+        }
+
+        HARDWAYS.forEach((number) => {
+          const key = hardKeys[number];
+          if (!game.bets[key]) return;
+          if (total === number && hard) {
+            winBet(key, `Hard ${number}`, number === 4 || number === 10 ? 7 : 9, false);
+          } else if (total === number || total === 7) {
+            loseBet(key, `Hard ${number}`);
+          }
+        });
+
+        if (placeBetsWork) {
+          POINTS.forEach((number) => {
+            const key = placeKeys[number];
+            if (!game.bets[key]) return;
+            if (total === number) {
+              winBet(key, `Place ${number}`, placePay[number], false);
+            } else if (total === 7) {
+              loseBet(key, `Place ${number}`);
+            }
+          });
+        } else if (game.phase === "comeOut" && total === 7) {
+          messages.push("Place bets were off for the come-out seven.");
+        }
+
+        if (game.phase === "comeOut") {
+          if (total === 7) {
+            winBet("pass", "Pass Line", 1);
+            messages.push("Crapless come-out seven wins.");
+          } else if (isPoint(total)) {
+            game.point = total;
+            game.phase = "point";
+            messages.push(`Crapless point is ${total}.`);
+          }
+        } else if (game.point) {
+          if (total === game.point) {
+            const point = game.point;
+            winBet("pass", "Pass Line", 1);
+            if (game.passOdds) {
+              const oddsProfit = game.passOdds * oddsPay[point];
+              game.bankroll += game.passOdds + oddsProfit;
+              context.netWin += oddsProfit;
+              context.returned += game.passOdds + oddsProfit;
+              messages.push(`Pass odds pay ${money(oddsProfit)}.`);
+              game.passOdds = 0;
+            }
+            messages.push(`Point ${point} made.`);
+            game.point = null;
+            game.phase = "comeOut";
+          } else if (total === 7) {
+            loseBet("pass", "Pass Line");
+            if (game.passOdds) {
+              messages.push("Pass odds lose.");
+              game.passOdds = 0;
+            }
+            sevenOut = true;
+            messages.push("Seven-out. New crapless come-out roll.");
+            game.point = null;
+            game.phase = "comeOut";
+          }
+        }
+
+        game.lastOutcome = messages.length ? messages.join(" ") : `${total} rolls. No active bet resolved.`;
+        game.lastWin = roundMoney(context.netWin);
+        if (sevenOut) {
+          game.overlay = { type: "seven-out", title: "Seven Out", amount: "Craps out on 7", detail: "Point is cleared. New come-out roll." };
+        } else if (game.lastWin > 0) {
+          game.overlay = { type: "win", title: "Winner", amount: `+${money(game.lastWin)}`, detail: context.returned > game.lastWin ? `${money(context.returned)} returned total` : "Paid to credit" };
+        } else {
+          game.overlay = null;
+        }
+        game.history.unshift({ dice: finalDice, total, text: game.lastOutcome });
+        game.history = game.history.slice(0, 20);
+      }
+
+      document.addEventListener("dragstart", (event) => {
+        const chipElement = event.target.closest(".chip[data-remove-bet]");
+        if (!chipElement) return;
+        draggedBetKey = chipElement.dataset.removeBet;
+        document.body.classList.add("drag-removing");
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", draggedBetKey);
+      });
+
+      document.addEventListener("dragover", (event) => {
+        if (!draggedBetKey) return;
+        event.preventDefault();
+      });
+
+      document.addEventListener("drop", (event) => {
+        if (!draggedBetKey) return;
+        event.preventDefault();
+        const shouldRemove = Boolean(event.target.closest(".bottom-rail")) || !event.target.closest(".felt-screen");
+        const key = draggedBetKey;
+        draggedBetKey = null;
+        document.body.classList.remove("drag-removing");
+        if (shouldRemove) {
+          removeBet(key);
+        } else {
+          game.lastOutcome = "Drop the chip below the table rail to remove it.";
+          render();
+        }
+      });
+
+      document.addEventListener("dragend", (event) => {
+        if (!draggedBetKey) return;
+        const felt = document.querySelector(".felt-screen").getBoundingClientRect();
+        const outsideFelt = event.clientX && event.clientY && (event.clientX < felt.left || event.clientX > felt.right || event.clientY < felt.top || event.clientY > felt.bottom);
+        const key = draggedBetKey;
+        draggedBetKey = null;
+        document.body.classList.remove("drag-removing");
+        if (outsideFelt) removeBet(key);
+      });
+
+      document.addEventListener("pointerdown", (event) => {
+        const chipElement = event.target.closest(".chip[data-remove-bet]");
+        if (!chipElement) return;
+        pointerDrag = {
+          key: chipElement.dataset.removeBet,
+          startX: event.clientX,
+          startY: event.clientY,
+          moved: false,
+        };
+      });
+
+      document.addEventListener("pointermove", (event) => {
+        if (!pointerDrag) return;
+        const distance = Math.hypot(event.clientX - pointerDrag.startX, event.clientY - pointerDrag.startY);
+        if (distance > 8) {
+          pointerDrag.moved = true;
+          document.body.classList.add("drag-removing");
+        }
+      });
+
+      document.addEventListener("pointerup", (event) => {
+        if (!pointerDrag) return;
+        const currentDrag = pointerDrag;
+        pointerDrag = null;
+        document.body.classList.remove("drag-removing");
+        if (!currentDrag.moved) return;
+        suppressNextClick = true;
+        const felt = document.querySelector(".felt-screen").getBoundingClientRect();
+        const outsideFelt = event.clientX < felt.left || event.clientX > felt.right || event.clientY < felt.top || event.clientY > felt.bottom;
+        const onRail = Boolean(event.target.closest(".bottom-rail"));
+        if (outsideFelt || onRail) {
+          removeBet(currentDrag.key);
+        } else {
+          game.lastOutcome = "Drop the chip below the table rail to remove it.";
+          render();
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        const bet = event.target.closest("[data-bet]");
+        if (bet) {
+          placeBet(bet.dataset.bet);
+          return;
+        }
+        const chipButton = event.target.closest("[data-chip]");
+        if (chipButton) {
+          selectedChip = Number(chipButton.dataset.chip);
+          render();
+          return;
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const tile = event.target.closest(".number-tile[data-bet]");
+        if (!tile) return;
+        event.preventDefault();
+        placeBet(tile.dataset.bet);
+      });
+
+      $("pass-odds").addEventListener("click", addPassOdds);
+      $("take-down").addEventListener("click", takeDownBets);
+      $("take-down-rail").addEventListener("click", takeDownBets);
+      $("repeat-last").addEventListener("click", () => {
+        if (lastPlacedBet) placeBet(lastPlacedBet);
+      });
+      $("bets-on").addEventListener("click", toggleBetsOn);
+      $("bets-on-rail").addEventListener("click", toggleBetsOn);
+      $("reset-game").addEventListener("click", () => {
+        window.clearTimeout(overlayTimer);
+        game = newGame();
+        dice = [1, 1];
+        lastPlacedBet = null;
+        render();
+      });
+      $("roll-button").addEventListener("click", () => {
+        if (rolling) return;
+        rolling = true;
+        game.overlay = null;
+        game.lastWin = 0;
+        let ticks = 0;
+        const timer = window.setInterval(() => {
+          dice = [randomDie(), randomDie()];
+          ticks += 1;
+          render();
+          if (ticks >= 14) {
+            window.clearInterval(timer);
+            dice = [randomDie(), randomDie()];
+            resolveRoll(dice);
+            rolling = false;
+            render();
+            queueOverlayClear();
+          }
+        }, 72);
+      });
+
+      function toggleBetsOn() {
+        game.workingBets = !game.workingBets;
+        game.overlay = null;
+        game.lastOutcome = game.workingBets ? "Bets are ON for come-out rolls." : "Place bets are OFF for come-out rolls.";
+        render();
+      }
+
+      render();
+    </script>
+  </body>
+</html>
